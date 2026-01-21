@@ -1,0 +1,140 @@
+.objectives-container {
+    width: 100%;
+}
+
+.objective-container {
+    border: 1px solid #cccc;
+    border-radius: 12px;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    min-height: 20rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    gap: 0.5rem;
+}
+
+.kr-container {
+    display: flex;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 18rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    align-items: stretch;
+}
+
+.kr-card {
+    border: 1px solid #cccc;
+    border-radius: 12px;
+    padding: 1rem;
+    min-width: 200px;
+    max-width: 250px;
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin-bottom: 0.5rem;
+}
+
+.kr-border-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.targets-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin-top: 0.5rem;
+    padding-right: 0.25rem;
+    min-height: 8rem;
+    max-height: 12rem;
+}
+
+.target-info {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: #fff;
+    font-size: 0.875rem;
+}
+
+.objective-info {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 180px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.objective-info h3.slds-text-heading_small {
+    margin: 0.125rem 0;
+    line-height: 1.1;
+    text-align: center;
+    color: #333;
+    font-weight: 600;
+}
+
+.objective-info h3.slds-text-heading_medium {
+    margin: 0.125rem 0 0.25rem 0;
+    line-height: 1.1;
+    text-align: center;
+    color: #666;
+    font-weight: 400;
+}
+
+.objective-info progress {
+    width: 80%;
+    height: 0.25rem;
+    margin: 0.25rem auto;
+}
+
+
+.lightning-layout {
+    display: flex;
+    align-items: stretch;
+}
+
+progress {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+    background-color: #e0e0e0;
+    border-radius: 0.25rem;
+}
+
+progress::-webkit-progress-value {
+    background-color: #4CAF50;
+    border-radius: 0.25rem;
+}
+
+.kr-border-container h4 {
+    min-height: 2rem;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+.kr-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.kr-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.kr-container::-webkit-scrollbar-thumb {
+    background: #888;
+}
+
+.targets-scroll::-webkit-scrollbar {
+    width: 3px;
+}

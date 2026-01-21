@@ -1,0 +1,479 @@
+<template>
+    <lightning-card title="OKR Dashboard">
+        <div class="slds-grid slds-grid_align-spread slds-p-around_small header">
+            <div class="slds-grid slds-grid_vertical-align-center slds-gap_small">
+                <lightning-button-menu
+                    label="Create a Log"
+                    alternative-text="Actions"
+                    onselect={handleLogSelect}>
+                <lightning-menu-item label="Survey" value="Survey"></lightning-menu-item>
+                <lightning-menu-item label="Review" value="Review"></lightning-menu-item>
+                <lightning-menu-item label="Google Review" value="Google Review"></lightning-menu-item>
+                <lightning-menu-item label="Case Study" value="Case Study"></lightning-menu-item>
+            </lightning-button-menu>
+
+            <lightning-button-menu
+                label="Update Objectives"
+                alternative-text="Actions"
+                onselect={handleMenuSelect}>
+                <lightning-menu-item label="Insert Objective" value="insertObjective"></lightning-menu-item>
+                <lightning-menu-item label="Insert Key Result" value="insertKeyResult"></lightning-menu-item>
+                <lightning-menu-item label="Insert Target" value="insertTarget"></lightning-menu-item>
+            </lightning-button-menu>
+
+            <lightning-button
+                label="Refresh Key Results"
+                variant="brand"
+                onclick={handleReload}>
+            </lightning-button>
+        </div>
+        <div class="slds-grid slds-grid_vertical-align-center slds-gap_small user-container">
+            <lightning-combobox
+                label="User"
+                value={userId}
+                options={users}
+                onchange={handleUserChange}>
+            </lightning-combobox>
+
+            <lightning-combobox
+                label="Year"
+                value={selectedYear}
+                options={yearOptions}
+                onchange={handleYearChange}>
+            </lightning-combobox>
+        </div>
+
+        </div>
+        <div class="slds-var-p-around_medium">
+        </div>
+
+        <template if:true={showObjectivesModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Insert Objective</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-input type="text" label="Objective Name" onchange={handleNameChange}></lightning-input>
+                                <lightning-input type="text" label="Objective Description" onchange={handleDescriptionChange}></lightning-input>
+                                <lightning-input type="number" label="Objective Year" onchange={handleObjectiveYearChange}></lightning-input>
+
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button label="Create" onclick={handleInsertObjective}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <template if:true={showKRModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Insert Key Result</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Objective"
+                                    options={objectiveOptions}
+                                    placeholder="Select Objective"
+                                    value={newObjectiveId}
+                                    onchange={handleObjectiveChange}>
+                                </lightning-combobox>
+                                <lightning-input
+                                    class="slds-m-top_medium"
+                                    type="Text"
+                                    label="Key Result Name"
+                                    onchange={handleKRNameChange}>
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Create" onclick={handleInsertKR}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={showTargetModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Insert a Target</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Objective"
+                                    options={objectiveOptions}
+                                    placeholder="Select Objective"
+                                    value={newObjectiveId}
+                                    onchange={handleObjectiveChange}>
+                                </lightning-combobox>
+                                <lightning-combobox
+                                    label="Key Result"
+                                    options={KROptions}
+                                    placeholder="Select Key Result"
+                                    value={selectedKR}
+                                    onchange={handleSelectedKRChange}
+                                    required="true">
+                                </lightning-combobox>
+                                <lightning-combobox
+                                    label="Target"
+                                    options={targetTypes}
+                                    placeholder="Select Target"
+                                    value={selectedTargetType}
+                                    onchange={handleTargetTypeChange}
+                                    required="true">
+                                </lightning-combobox>
+                                <lightning-combobox
+                                    label="Status to Measure"
+                                    options={relatedTargetStatusToMeasure}
+                                    placeholder="Select Status to Measure"
+                                    value={selectedTargetStatusToMeasure}
+                                    onchange={handleTargetStatusToMeasureChange}
+                                    required="true">
+                                </lightning-combobox>
+
+                                <lightning-input
+                                    type="number"
+                                    label="Target Value"
+                                    onchange={handleTargetValueChange}
+                                    value={targetValue}
+                                    required="true">
+                                </lightning-input>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Log" onclick={handleCreateTarget}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={showSurveyModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Log a Survey</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Target"
+                                    options={relatedTargets}
+                                    placeholder="Select Target"
+                                    value={selectedTargetId}
+                                    onchange={handleTargetIdChange}
+                                    required="true"></lightning-combobox>
+                                    <lightning-input
+                                    type="text"
+                                    label="Name"
+                                    onchange={handleSurveyNameChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="email"
+                                    label="Email"
+                                    onchange={handleSurveyEmailChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-combobox
+                                    label="Status"
+                                    options={surveyStatusTypes}
+                                    placeholder="Select Status"
+                                    value={surveyStatus}
+                                    onchange={handleSurveyStatusChange}
+                                    required="true">
+                                </lightning-combobox>
+                                <lightning-input
+                                    type="date"
+                                    label="Survey Date"
+                                    onchange={handleSurveyDateChange}>
+                                </lightning-input>
+                                <lightning-textarea
+                                    label="Description"
+                                    value={surveyDesc}
+                                    onchange={handleSurveyDescription}>
+                                </lightning-textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Log" onclick={handleCreateSurvey}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={showReviewModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Log a Review</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Target"
+                                    options={relatedTargets}
+                                    placeholder="Select Target"
+                                    value={selectedTargetId}
+                                    onchange={handleTargetIdChange}
+                                    required="true"></lightning-combobox>
+                                <lightning-input
+                                    type="text"
+                                    label="Name"
+                                    onchange={handleReviewNameChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="email"
+                                    label="Email"
+                                    onchange={handleReviewEmailChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-combobox
+                                    label="Status"
+                                    options={reviewStatusTypes}
+                                    placeholder="Select Status"
+                                    value={reviewStatus}
+                                    onchange={handleReviewStatusChange}
+                                    required="true">
+                                </lightning-combobox>
+                                <lightning-input
+                                    type="date"
+                                    label="Review Date"
+                                    onchange={handleReviewDateChange}>
+                                </lightning-input>
+                                <lightning-textarea
+                                    label="Description"
+                                    value={reviewDesc}
+                                    onchange={handleReviewDescription}>
+                                </lightning-textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Log" onclick={handleCreateReview}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={showGoogleRevModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Log a Google Review</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Target"
+                                    options={relatedTargets}
+                                    placeholder="Select Target"
+                                    value={selectedTargetId}
+                                    onchange={handleTargetIdChange}
+                                    required="true"></lightning-combobox>
+                                <lightning-input
+                                    type="text"
+                                    label="Name"
+                                    onchange={handleGoogleRevNameChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="email"
+                                    label="Author Email"
+                                    onchange={handleGoogleRevEmailChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="text"
+                                    label="Author Name"
+                                    onchange={handleGoogleAuthNameChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="date"
+                                    label="Google Review Date"
+                                    onchange={handleGoogleRevDateChange}>
+                                </lightning-input>
+                                <lightning-textarea
+                                    label="Comment"
+                                    value={googleRevComment}
+                                    onchange={handleGoogleRevDesc}>
+                                </lightning-textarea>
+                                <lightning-combobox
+                                    label="Rating (stars)"
+                                    options={googleRevRatings}
+                                    placeholder="Select Rating"
+                                    value={googleRevRating}
+                                    onchange={handleGoogleRevRatingChange}
+                                    required="true"
+                                ></lightning-combobox>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Log" onclick={handleCreateGoogleRev}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <template if:true={showCSModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium slds-hyphenate">Log a Case Study</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-grid slds-align_absolute-center">
+                            <div class="slds-size_2-of-3">
+                                <lightning-combobox
+                                    label="Target"
+                                    options={relatedTargets}
+                                    placeholder="Select Target"
+                                    value={selectedTargetId}
+                                    onchange={handleTargetIdChange}
+                                    required="true"></lightning-combobox>
+                                <lightning-input
+                                    type="text"
+                                    label="Name"
+                                    onchange={handleCSNameChange}
+                                    required="true">
+                                </lightning-input>
+                                <lightning-input
+                                    type="date"
+                                    label="Case Study Date"
+                                    onchange={handleCSDateChange}>
+                                </lightning-input>
+                                <lightning-combobox
+                                    label="Status"
+                                    options={CSStatusTypes}
+                                    placeholder="Select Status"
+                                    value={CSStatus}
+                                    onchange={handleCSStatusChange}
+                                    required="true"
+                                ></lightning-combobox>
+                                <lightning-combobox
+                                    label="Type"
+                                    options={CSTypes}
+                                    placeholder="Select Type"
+                                    value={CSType}
+                                    onchange={handleCSTypeChange}
+                                    required="true"
+                                ></lightning-combobox>
+                                <lightning-textarea
+                                    label="Description"
+                                    value={CSDesc}
+                                    onchange={handleCSDescChange}>
+                                </lightning-textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button variant="brand" label="Log" onclick={handleCreateCS}></lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+        <div class="slds-var-p-around_xx-small">
+    <div class="objectives-container">
+        <template for:each={objectives} for:item="objective">
+            <div key={objective.id} class="objective-container">
+                <lightning-layout class="full-height">
+                    <!-- Objective Info Column -->
+                    <lightning-layout-item size="2" class="full-height">
+                        <div class="objective-info">
+                            <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                                {objective.name}
+                            </h3>
+                            <h3 class="slds-text-heading_medium slds-m-bottom_small">
+                                Progress: {objective.progress}%
+                            </h3>
+                            <progress 
+                                value={objective.progress} 
+                                max="100"
+                                class="objective-progress"
+                            ></progress>
+                        </div>
+                    </lightning-layout-item>
+                    
+                    <!-- Key Results Column -->
+                    <lightning-layout-item size="10" class="full-height">
+                        <div class="kr-container">
+                            <template for:each={objective.keyResults} for:item="kr">
+                                <div key={kr.id} class="kr-card">
+                                    <div class="kr-border-container">
+                                        <h4 class="slds-text-heading_small slds-m-bottom_x-small">
+                                            {kr.name}
+                                        </h4>
+                                        <div class="slds-m-bottom_x-small">
+                                            <span class="slds-text-body_small">Progress: {kr.progress}%</span>
+                                            <progress value={kr.progress} max="100"></progress>
+                                        </div>
+                                        
+                                        <!-- Targets List -->
+                                        <div class="targets-scroll">
+                                            <template for:each={kr.targets} for:item="target">
+                                                <div key={target.id} class="target-info slds-m-bottom_xx-small">
+                                                    <p class="slds-text-body_small slds-m-bottom_xx-small">
+                                                        <strong>{target.type}:</strong> {target.current}/{target.target}
+                                                    </p>
+                                                    <p class="slds-text-body_small">
+                                                        <strong>Status to Measure:</strong> {target.statusToMeasure}
+                                                    </p>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+        </template>
+    </div>
+</div>
+    <template if:false={objectives}>
+        <p>No objectives found.</p>
+    </template>
+</lightning-card>
+</template>
